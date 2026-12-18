@@ -1,7 +1,7 @@
 export type Tone = 'success' | 'warning' | 'error'
 
 export type Options = { ctxWarn: number; ctxCrit: number; folderIcon: string; modelIcon: string; textColor: string
-  showFiveHourReset: boolean; showWeeklyReset: boolean }
+  showFiveHourReset: boolean; showWeeklyReset: boolean; showDiffs: boolean }
 
 export const optionsFrom = (raw: Record<string, unknown>): Options => ({
   ctxWarn: typeof raw.ctxWarn === 'number' ? raw.ctxWarn : 20,
@@ -10,6 +10,7 @@ export const optionsFrom = (raw: Record<string, unknown>): Options => ({
   modelIcon: typeof raw.modelIcon === 'string' ? raw.modelIcon : '⚙️',
   showFiveHourReset: raw.showFiveHourReset !== false,
   showWeeklyReset: raw.showWeeklyReset !== false,
+  showDiffs: raw.showDiffs !== false,
   textColor: typeof raw.textColor === 'string' && raw.textColor ? raw.textColor : '#8aa4c8',
 })
 
@@ -68,6 +69,17 @@ export const parseOffset = (text: string) => {
   if (!match) return undefined
   const minutes = Number(match[2]) * 60 + Number(match[3])
   return match[1] === '-' ? -minutes : minutes
+}
+
+export const diffStat = (output: unknown) => {
+  const hunks = (output as { structuredPatch?: { lines: string[] }[] } | null)?.structuredPatch ?? []
+  let added = 0
+  let removed = 0
+  for (const line of hunks.flatMap(hunk => hunk.lines)) {
+    if (line.startsWith('+')) added++
+    else if (line.startsWith('-')) removed++
+  }
+  return { added, removed }
 }
 
 export const basename = (path: string) => path.replace(/\/+$/, '').split('/').pop() ?? path

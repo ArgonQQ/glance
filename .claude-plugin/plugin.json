@@ -51,6 +51,12 @@
       "title": "Show weekly reset time",
       "description": "Show the day and time the 7-day window resets.",
       "default": true
+    },
+    "showDiffs": {
+      "type": "boolean",
+      "title": "Show code diffs",
+      "description": "Show the diff under each Edit and Write; off collapses them. Click a diff's show/hide line to toggle that one.",
+      "default": true
     }
   }
 }
