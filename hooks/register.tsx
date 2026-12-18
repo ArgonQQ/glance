@@ -5,6 +5,7 @@ import type { Glance } from '../types'
 import {
   basename,
   contextTone,
+  diffStat,
   kilo,
   meter,
   modelName,
@@ -16,6 +17,9 @@ import {
 } from './glance'
 
 const view = atom({ plugin: 'glance', key: 'view' } as const, null as Glance | null)
+const diffs = atom({ plugin: 'glance', key: 'diffs' } as const, {} as Record<string, boolean>)
+
+const DIFF_TOOLS = new Set(['Edit', 'Write'])
 
 const LIMITS: Record<string, string> = { five_hour: '5h', seven_day: '7d' }
 
@@ -41,11 +45,9 @@ export const register: Register = (on, raw) => {
     try {
       offsetMin = parseOffset((await $.process.run(['date', '+%z'])).stdout) ?? offsetMin
     } catch {}
-    // Until the first request names them, show what settings configure.
-    const settings = await $.settings.read()
-    const model = typeof settings.model === 'string' ? modelName(settings.model) : undefined
-    const effort = typeof settings.effortLevel === 'string' ? settings.effortLevel : undefined
-    await measure($, { folder: basename(e.cwd), model, effort })
+    // No model until the first request reports it: settings hold an alias ("opus") and
+    // miss /model, --model and env overrides, so they misreport what actually runs.
+    await measure($, { folder: basename(e.cwd) })
     $.clock.every(60_000, () => measure($))
 
     return next(e)
@@ -114,6 +116,33 @@ export const register: Register = (on, raw) => {
           )
         })}
       </Box>
+    )
+  })
+
+  on('ui.render', { component: 'ToolResult' }, async ($, e, next) => {
+    const { tool_use_id: id, tool, output, isErrored, isExpanded } = e.props
+    if (!DIFF_TOOLS.has(tool) || isErrored || isExpanded) return next(e)
+
+    const { Box, Button, Text } = $.ui.resolve(e)
+    const isShown = (await read($, diffs))[id] ?? options.showDiffs
+    const toggle = () => update($, diffs, current => ({ ...current, [id]: !isShown }))
+
+    if (isShown) {
+      return (
+        <Box flexDirection="column">
+          {await next(e)}
+          <Button key="hide-diff" plain dimColor label="  ⎿  hide diff" onPress={toggle} />
+        </Box>
+      )
+    }
+
+    const { added, removed } = diffStat(output)
+    return (
+      <Button key="show-diff" plain dimColor label={`  ⎿  +${added} -${removed}, show diff`} onPress={toggle}>
+        <Text>  ⎿  </Text>
+        <Text color="diffAdded">+{added}</Text> <Text color="diffRemoved">-{removed}</Text>
+        <Text>, show diff</Text>
+      </Button>
     )
   })
 }

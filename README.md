@@ -39,7 +39,7 @@ edits, no shell script, no `jq`.
 | Part | Shows |
 | --- | --- |
 | 📁 `my-app` | The project folder the session runs in. |
-| ⚙️ `Opus 5.5 - medium` | The model and effort the last request actually used. Before your first message: what settings configure. |
+| ⚙️ `Opus 5.5 - medium` | The model and effort the last request actually used. Appears after your first message. |
 | `127k/1000k (13%)` | Context used. Green, orange above 20%, red above 35% (both configurable). |
 | `5h ⣤⡀⡀⡀⡀ 12%` | Your 5-hour plan window as a 20-step braille meter. Orange from 50%, red from 80%. |
 | `↺ resets in 2 hr 47 min` | Countdown to the 5-hour reset. |
@@ -70,6 +70,7 @@ talks to the model.
 | Model icon | `⚙️` | Shown before the model. Empty hides it. |
 | Show 5h reset countdown | on | The `↺ resets in 2 hr 47 min` after the 5-hour meter. |
 | Show weekly reset time | on | The `↺ resets Thu 29 Oct 15:00` after the weekly meter. |
+| Show code diffs | on | Show the diff under each Edit and Write. Off collapses each to `+3 -1, show diff`. Either way, click a diff's `show diff` / `hide diff` line to toggle that one. |
 
 The 5h and 7d parts appear only on a Claude subscription, and only after the first response
 reports them.

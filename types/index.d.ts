@@ -8,6 +8,6 @@ export type Glance = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'glance': { view: Glance | null }
+    'glance': { view: Glance | null; diffs: Record<string, boolean> }
   }
 }
